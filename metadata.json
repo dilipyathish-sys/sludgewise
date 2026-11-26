@@ -1,0 +1,6 @@
+{
+  "name": "SludgeWise",
+  "description": "Smart Industrial Sludge Management System for Effluent Treatment Plants (ETPs) — tracking sludge generation, characterisation, dewatering, volume reduction, storage, transport, disposal, and CPCB/KSPCB compliance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
