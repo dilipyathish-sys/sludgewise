@@ -107,9 +107,17 @@ export default function DashboardPage() {
     );
   }
 
-  if (!data) return null;
+  if (!data || !data.kpis) return null;
 
-  const { kpis, charts, alerts } = data;
+  const kpis = data.kpis;
+  const alerts = Array.isArray(data.alerts) ? data.alerts : [];
+  const charts = {
+    dailyTrend: Array.isArray(data.charts?.dailyTrend) ? data.charts.dailyTrend : [],
+    monthlyTrend: Array.isArray(data.charts?.monthlyTrend) ? data.charts.monthlyTrend : [],
+    processingEfficiency: Array.isArray(data.charts?.processingEfficiency) ? data.charts.processingEfficiency : [],
+    storageUtilisation: Array.isArray(data.charts?.storageUtilisation) ? data.charts.storageUtilisation : [],
+    disposalDistribution: Array.isArray(data.charts?.disposalDistribution) ? data.charts.disposalDistribution : [],
+  };
 
   const waterRemovedEstKg = Math.round(
     kpis.totalProcessedKg * (Math.max(0, kpis.volumeReductionPct) / 100)

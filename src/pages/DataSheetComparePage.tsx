@@ -123,9 +123,10 @@ export default function DataSheetComparePage() {
         simulationMeta: { tickCount: number; lastTickAt: string | null; scenarioMode: string };
         comparison: CompareResult;
       }>(`/api/simulation/live-compare?dataset=${dataset}&industryId=${selectedIndustryId}`);
-      setResult(res.data.comparison);
+      const comparison = res.data.comparison;
+      setResult(comparison);
       const autoSelectable = new Set<string>(
-        res.data.comparison.rows
+        (comparison?.rows ?? [])
           .filter((r) => r.status === 'New Record' || r.status === 'Modified')
           .map((r) => r.matchKey)
       );
@@ -194,7 +195,7 @@ export default function DataSheetComparePage() {
 
       setResult(res.data);
       const autoSelectable = new Set<string>(
-        res.data.rows
+        (res.data?.rows ?? [])
           .filter((r) => r.status === 'New Record' || r.status === 'Modified')
           .map((r) => r.matchKey)
       );
@@ -310,11 +311,17 @@ export default function DataSheetComparePage() {
     }
   };
 
-  const filteredRows = result
-    ? result.rows.filter((r) => filterStatus === 'all' || r.status === filterStatus)
-    : [];
+  const resultRows = Array.isArray(result?.rows) ? result!.rows : [];
+  const filteredRows = resultRows.filter(
+    (r) => filterStatus === 'all' || r.status === filterStatus
+  );
 
-  const numericFields = result ? result.fields.filter((f) => f.type === 'number') : [];
+  const numericFields = Array.isArray(result?.fields)
+    ? result!.fields.filter((f) => f.type === 'number')
+    : [];
+  const numericComparison = Array.isArray(result?.numericComparison)
+    ? result!.numericComparison
+    : [];
   const defaultPieKey =
     numericFields.find((f) =>
       ['sludgeGeneratedKg', 'outputSludgeKg', 'currentQuantityKg', 'quantityDisposedKg', 'codMgL'].includes(
@@ -342,7 +349,7 @@ export default function DataSheetComparePage() {
         {
           name: 'Matched DB Rows',
           value: Number(
-            result.rows
+            resultRows
               .filter((r) => r.status === 'Matched (Unchanged)')
               .reduce((acc, r) => acc + (Number(r.sheetRow?.[activePieKey]) || 0), 0)
               .toFixed(2)
@@ -351,7 +358,7 @@ export default function DataSheetComparePage() {
         {
           name: 'Modified Sheet Rows',
           value: Number(
-            result.rows
+            resultRows
               .filter((r) => r.status === 'Modified')
               .reduce((acc, r) => acc + (Number(r.sheetRow?.[activePieKey]) || 0), 0)
               .toFixed(2)
@@ -360,7 +367,7 @@ export default function DataSheetComparePage() {
         {
           name: 'New Sheet Rows',
           value: Number(
-            result.rows
+            resultRows
               .filter((r) => r.status === 'New Record')
               .reduce((acc, r) => acc + (Number(r.sheetRow?.[activePieKey]) || 0), 0)
               .toFixed(2)
@@ -369,7 +376,7 @@ export default function DataSheetComparePage() {
         {
           name: 'DB-Only (Missing)',
           value: Number(
-            result.rows
+            resultRows
               .filter((r) => r.status === 'Missing in Sheet')
               .reduce((acc, r) => acc + (Number(r.dbRow?.[activePieKey]) || 0), 0)
               .toFixed(2)
@@ -594,7 +601,7 @@ export default function DataSheetComparePage() {
             />
           </div>
 
-          {result.numericComparison.length > 0 && (
+          {numericComparison.length > 0 && (
             <SectionCard
               title="Aggregate Totals: Existing Database vs Uploaded Sheet"
               subtitle="Summed numeric metrics with Aggregate Total distribution pie chart"
@@ -623,7 +630,7 @@ export default function DataSheetComparePage() {
                     DB vs Sheet Metric Totals
                   </div>
                   <ResponsiveContainer width="100%" height="90%">
-                    <BarChart data={result.numericComparison}>
+                    <BarChart data={numericComparison}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E6EDF1" />
                       <XAxis dataKey="metric" tick={{ fontSize: 10, fill: '#52636D' }} />
                       <YAxis tick={{ fontSize: 11, fill: '#52636D' }} />
@@ -671,7 +678,7 @@ export default function DataSheetComparePage() {
                 </div>
 
                 <div className="space-y-2.5">
-                  {result.numericComparison.map((nc) => (
+                  {numericComparison.map((nc) => (
                     <div key={nc.metric} className="p-3 rounded-md bg-[#F7F9FA] border border-[#D8E1E6] text-xs">
                       <div className="font-medium text-[#17232B]">{nc.metric}</div>
                       <div className="mt-1 flex items-center justify-between font-mono-num">

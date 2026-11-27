@@ -64,10 +64,20 @@ export default function Ps3SludgeHub() {
   const ps3 = status?.ps3Overview;
   if (!ps3) return null;
 
-  const { dailyAnalysisPiePct, physicalCategory, chemicalCategory, dailySolution } = ps3;
+  const {
+    dailyAnalysisPiePct = [],
+    physicalCategory,
+    chemicalCategory,
+    dailySolution,
+  } = ps3;
+  const heatmapMatrix = physicalCategory?.heatmapMatrix ?? [];
+  const barMetrics = physicalCategory?.barMetrics ?? [];
+  const chemParams = chemicalCategory?.parameters ?? [];
+  const actionSteps = dailySolution?.recommendedSolution?.actionSteps ?? [];
+  const potentialDifficulties = dailySolution?.potentialDifficulties ?? [];
 
-  const units = Array.from(new Set(physicalCategory.heatmapMatrix.map((c) => c.unitCode)));
-  const shifts = Array.from(new Set(physicalCategory.heatmapMatrix.map((c) => c.shift)));
+  const units = Array.from(new Set(heatmapMatrix.map((c) => c.unitCode)));
+  const shifts = Array.from(new Set(heatmapMatrix.map((c) => c.shift)));
 
   return (
     <div className="space-y-6">
@@ -290,7 +300,7 @@ export default function Ps3SludgeHub() {
 
               <div className="lg:col-span-7 h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={physicalCategory.barMetrics}>
+                  <BarChart data={barMetrics}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E6EDF1" />
                     <XAxis dataKey="parameter" tick={{ fontSize: 11, fill: '#52636D' }} />
                     <YAxis tick={{ fontSize: 11, fill: '#52636D' }} />
@@ -353,7 +363,7 @@ export default function Ps3SludgeHub() {
                           {uCode}
                         </td>
                         {shifts.map((shift) => {
-                          const cell = physicalCategory.heatmapMatrix.find(
+                          const cell = heatmapMatrix.find(
                             (c) => c.unitCode === uCode && c.shift === shift
                           );
                           if (!cell) return <td key={shift} />;
@@ -412,7 +422,7 @@ export default function Ps3SludgeHub() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E6EDF1]">
-                  {chemicalCategory.parameters.map((cp) => (
+                  {chemParams.map((cp) => (
                     <tr key={cp.parameter} className="hover:bg-[#F7F9FA]">
                       <td className="py-2.5 pr-3 font-medium text-[#17232B]">
                         {cp.parameter} <span className="text-[#52636D] font-normal">({cp.unit})</span>
@@ -437,7 +447,7 @@ export default function Ps3SludgeHub() {
 
             <div className="lg:col-span-6 h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chemicalCategory.parameters}>
+                <BarChart data={chemParams}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E6EDF1" />
                   <XAxis dataKey="parameter" tick={{ fontSize: 10, fill: '#52636D' }} />
                   <YAxis tick={{ fontSize: 11, fill: '#52636D' }} unit="%" />
@@ -447,7 +457,7 @@ export default function Ps3SludgeHub() {
                   />
                   <ReferenceLine y={100} stroke="#DC2626" strokeDasharray="4 4" />
                   <Bar dataKey="pctOfLimit" name="% of Configured Limit" radius={[3, 3, 0, 0]}>
-                    {chemicalCategory.parameters.map((entry) => (
+                    {chemParams.map((entry) => (
                       <Cell
                         key={entry.parameter}
                         fill={
@@ -528,7 +538,7 @@ export default function Ps3SludgeHub() {
                 {dailySolution.recommendedSolution.summary}
               </p>
               <ol className="mt-3 space-y-1.5 list-decimal list-inside text-[#17232B]">
-                {dailySolution.recommendedSolution.actionSteps.map((step, idx) => (
+                {actionSteps.map((step, idx) => (
                   <li key={idx} className="leading-relaxed">
                     {step}
                   </li>
@@ -542,7 +552,7 @@ export default function Ps3SludgeHub() {
                 Step 3 · Difficulties That May Arise While Implementing This Solution
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {dailySolution.potentialDifficulties.map((d) => (
+                {potentialDifficulties.map((d) => (
                   <div
                     key={d.difficulty}
                     className="p-3.5 rounded-md bg-white border border-[#D8E1E6] space-y-1.5"

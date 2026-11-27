@@ -290,9 +290,9 @@ export default function CharacterisationPage() {
                     </td>
                     <td className="py-3 px-3 max-w-[220px]">
                       <StatusIndicator status={r.attentionRequired ? 'Attention Required' : 'Within Limits'} />
-                      {r.flaggedParameters.length > 0 && (
+                      {(r.flaggedParameters ?? []).length > 0 && (
                         <ul className="mt-1 space-y-0.5 text-[11px] text-red-700">
-                          {r.flaggedParameters.map((fp) => (
+                          {(r.flaggedParameters ?? []).map((fp) => (
                             <li key={fp}>{fp}</li>
                           ))}
                         </ul>

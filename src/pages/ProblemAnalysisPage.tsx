@@ -209,17 +209,33 @@ export default function ProblemAnalysisPage() {
     );
   }
 
-  if (!data) return null;
+  if (!data || !data.generationAnalysis || !data.expectedOutcome) return null;
 
   const {
-    scopeName,
-    generationAnalysis: gen,
-    characterisationAnalysis: char,
+    scopeName = 'All Facilities',
+    generationAnalysis: rawGen,
+    characterisationAnalysis: rawChar,
     handlingDifficulties: hd,
     complianceAnalysis: comp,
     volumeReductionAnalysis: vr,
-    expectedOutcome,
+    expectedOutcome: rawOutcome,
   } = data;
+
+  const gen = {
+    ...rawGen,
+    unitBreakdown: Array.isArray(rawGen?.unitBreakdown) ? rawGen.unitBreakdown : [],
+  };
+  const char = {
+    ...rawChar,
+    observedColours: Array.isArray(rawChar?.observedColours) ? rawChar.observedColours : [],
+    observedTextures: Array.isArray(rawChar?.observedTextures) ? rawChar.observedTextures : [],
+    observedOdours: Array.isArray(rawChar?.observedOdours) ? rawChar.observedOdours : [],
+    chemicalParameters: Array.isArray(rawChar?.chemicalParameters) ? rawChar.chemicalParameters : [],
+  };
+  const expectedOutcome = {
+    gapsInCurrentPractice: Array.isArray(rawOutcome?.gapsInCurrentPractice) ? rawOutcome.gapsInCurrentPractice : [],
+    systemComparison: Array.isArray(rawOutcome?.systemComparison) ? rawOutcome.systemComparison : [],
+  };
 
   const totalWeight = Math.max(1, techWeight + costWeight + compWeight);
 

@@ -126,8 +126,10 @@ export default function Layout() {
     ])
       .then(([indRes, notifRes]) => {
         if (!active) return;
-        setIndustries(indRes.data);
-        setUnreadCount(notifRes.data.filter((n) => !n.read).length);
+        const inds = Array.isArray(indRes.data) ? indRes.data : [];
+        const notifs = Array.isArray(notifRes.data) ? notifRes.data : [];
+        setIndustries(inds);
+        setUnreadCount(notifs.filter((n) => !n.read).length);
       })
       .catch(() => {
         // Non-blocking header hydration

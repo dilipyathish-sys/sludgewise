@@ -537,15 +537,41 @@ function createInitialState(): StaticDbState {
 }
 
 function loadDb(): StaticDbState {
+  const initial = createInitialState();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      return JSON.parse(raw) as StaticDbState;
+      const parsed = JSON.parse(raw) as Partial<StaticDbState>;
+      return {
+        ...initial,
+        ...parsed,
+        users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : initial.users,
+        industries: Array.isArray(parsed.industries) && parsed.industries.length ? parsed.industries : initial.industries,
+        etpUnits: Array.isArray(parsed.etpUnits) && parsed.etpUnits.length ? parsed.etpUnits : initial.etpUnits,
+        sludgeRecords: Array.isArray(parsed.sludgeRecords) ? parsed.sludgeRecords : initial.sludgeRecords,
+        characterisationRecords: Array.isArray(parsed.characterisationRecords) ? parsed.characterisationRecords : initial.characterisationRecords,
+        processingRecords: Array.isArray(parsed.processingRecords) ? parsed.processingRecords : initial.processingRecords,
+        storageRecords: Array.isArray(parsed.storageRecords) ? parsed.storageRecords : initial.storageRecords,
+        transportationRecords: Array.isArray(parsed.transportationRecords) ? parsed.transportationRecords : initial.transportationRecords,
+        disposalRecords: Array.isArray(parsed.disposalRecords) ? parsed.disposalRecords : initial.disposalRecords,
+        complianceRecords: Array.isArray(parsed.complianceRecords) ? parsed.complianceRecords : initial.complianceRecords,
+        safetyInspections: Array.isArray(parsed.safetyInspections) ? parsed.safetyInspections : initial.safetyInspections,
+        notifications: Array.isArray(parsed.notifications) ? parsed.notifications : initial.notifications,
+        settings: parsed.settings ? { ...initial.settings, ...parsed.settings } : initial.settings,
+        sim: {
+          ...initial.sim,
+          ...(parsed.sim || {}),
+          frames: Array.isArray(parsed.sim?.frames) ? parsed.sim!.frames : initial.sim.frames,
+          inputParameters: {
+            ...initial.sim.inputParameters,
+            ...(parsed.sim?.inputParameters || {}),
+          },
+        },
+      };
     }
   } catch {
     // Ignore parse errors
   }
-  const initial = createInitialState();
   saveDb(initial);
   return initial;
 }
@@ -1223,17 +1249,36 @@ export async function handleStaticFallback<T>(
   }
   if (pathname === '/api/volume-reduction' && method === 'GET') {
     const proc = filterByInd(state.processingRecords);
-    const totalInput = proc.reduce((a, p) => a + p.inputSludgeKg, 0);
-    const totalOutput = proc.reduce((a, p) => a + p.outputSludgeKg, 0);
+    const totalInput = round2(proc.reduce((a, p) => a + p.inputSludgeKg, 0));
+    const totalOutput = round2(proc.reduce((a, p) => a + p.outputSludgeKg, 0));
+    const totalMassReduced = round2(Math.max(0, totalInput - totalOutput));
+    const totalProcCost = round2(proc.reduce((a, p) => a + p.operationalCostInr, 0));
+    const rate = state.settings.baselineDisposalCostPerKgInr || 14.5;
+    const grossSavings = round2(totalMassReduced * rate);
+    const avgMoistureRed = proc.length
+      ? round2(proc.reduce((a, p) => a + (p.moistureReductionPct ?? 30), 0) / proc.length)
+      : 0;
+    const avgVolRed = proc.length
+      ? round2(proc.reduce((a, p) => a + (p.estimatedVolumeReductionPct ?? 72), 0) / proc.length)
+      : 0;
+    const avgEff = proc.length
+      ? round2(proc.reduce((a, p) => a + (p.efficiencyScorePct ?? 86), 0) / proc.length)
+      : 0;
     return {
       success: true,
       data: {
         summary: {
           totalInputKg: totalInput,
           totalOutputKg: totalOutput,
-          totalWaterRemovedKg: round2(totalInput - totalOutput),
-          overallMassReductionPct: totalInput > 0 ? round2(((totalInput - totalOutput) / totalInput) * 100) : 0,
-          avgEfficiencyPct: 88.8,
+          totalMassReducedKg: totalMassReduced,
+          overallMassReductionPct: totalInput > 0 ? round2((totalMassReduced / totalInput) * 100) : 0,
+          avgMoistureReductionPct: avgMoistureRed,
+          avgVolumeReductionPct: avgVolRed,
+          avgEfficiencyPct: avgEff,
+          grossDisposalSavingsInr: grossSavings,
+          totalProcessingCostInr: totalProcCost,
+          netSavingsEstimateInr: round2(grossSavings - totalProcCost),
+          disposalRatePerKgInr: rate,
         },
         batches: proc,
       } as unknown as T,
@@ -1278,6 +1323,32 @@ export async function handleStaticFallback<T>(
   }
   if (pathname === '/api/simulation/live-compare' && method === 'GET') {
     const dataset = params.get('dataset') || 'sludge-generation';
+    const sludge = filterByInd(state.sludgeRecords);
+    const totalWw = round2(sludge.reduce((a, r) => a + r.wastewaterTreatedM3, 0));
+    const totalKg = round2(sludge.reduce((a, r) => a + r.sludgeGeneratedKg, 0));
+    const rows = sludge.slice(-5).map((r, idx) => ({
+      rowIndex: idx + 1,
+      matchKey: `${r.etpUnitCode} | ${r.recordedAt.slice(0, 10)}`,
+      status: 'Matched (Unchanged)' as const,
+      dbId: r._id,
+      sheetRow: {
+        etpUnitCode: r.etpUnitCode,
+        date: r.recordedAt.slice(0, 10),
+        industryName: r.industryName,
+        wastewaterTreatedM3: r.wastewaterTreatedM3,
+        sludgeGeneratedKg: r.sludgeGeneratedKg,
+        moistureContentPct: r.moistureContentPct,
+      },
+      dbRow: {
+        etpUnitCode: r.etpUnitCode,
+        date: r.recordedAt.slice(0, 10),
+        industryName: r.industryName,
+        wastewaterTreatedM3: r.wastewaterTreatedM3,
+        sludgeGeneratedKg: r.sludgeGeneratedKg,
+        moistureContentPct: r.moistureContentPct,
+      },
+      fieldDiffs: [],
+    }));
     return {
       success: true,
       data: {
@@ -1295,29 +1366,85 @@ export async function handleStaticFallback<T>(
         comparison: {
           dataset,
           datasetLabel: 'Live Simulation Feed (Static Mode)',
-          keyField: 'etpUnitCode',
+          keyHeader: 'etpUnitCode + date',
           fields: [
             { key: 'etpUnitCode', label: 'ETP Unit', type: 'string' },
+            { key: 'wastewaterTreatedM3', label: 'Wastewater (m³)', type: 'number' },
             { key: 'sludgeGeneratedKg', label: 'Sludge (kg)', type: 'number' },
+            { key: 'moistureContentPct', label: 'Moisture (%)', type: 'number' },
           ],
           summary: {
-            sheetRowCount: state.sludgeRecords.length,
-            dbRowCount: state.sludgeRecords.length,
-            matchedCount: state.sludgeRecords.length,
+            sheetRowCount: rows.length,
+            dbRecordCount: sludge.length,
+            matchedCount: rows.length,
             modifiedCount: 0,
             newCount: 0,
-            missingInSheetCount: 0,
+            missingInSheetCount: Math.max(0, sludge.length - rows.length),
           },
-          rows: state.sludgeRecords.slice(-5).map((r) => ({
-            matchKey: r.etpUnitCode,
-            status: 'Matched (Unchanged)',
-            dbId: r._id,
-            sheetRow: r,
-            dbRow: r,
-            diffs: [],
-          })),
+          numericComparison: [
+            { metric: 'Wastewater (m³)', dbTotal: totalWw, sheetTotal: totalWw, variance: 0 },
+            { metric: 'Sludge (kg)', dbTotal: totalKg, sheetTotal: totalKg, variance: 0 },
+          ],
+          rows,
         },
       } as unknown as T,
+    };
+  }
+
+  if (pathname === '/api/datasheet/compare' && method === 'POST') {
+    const dataset = String(body.dataset || 'sludge-generation');
+    const sludge = filterByInd(state.sludgeRecords);
+    const totalWw = round2(sludge.reduce((a, r) => a + r.wastewaterTreatedM3, 0));
+    const totalKg = round2(sludge.reduce((a, r) => a + r.sludgeGeneratedKg, 0));
+    return {
+      success: true,
+      data: {
+        dataset,
+        datasetLabel: 'Sludge Generation (Static Comparison)',
+        keyHeader: 'etpUnitCode + date',
+        fields: [
+          { key: 'etpUnitCode', label: 'ETP Unit', type: 'string' },
+          { key: 'wastewaterTreatedM3', label: 'Wastewater (m³)', type: 'number' },
+          { key: 'sludgeGeneratedKg', label: 'Sludge (kg)', type: 'number' },
+        ],
+        summary: {
+          sheetRowCount: sludge.length,
+          dbRecordCount: sludge.length,
+          matchedCount: sludge.length,
+          modifiedCount: 0,
+          newCount: 0,
+          missingInSheetCount: 0,
+        },
+        numericComparison: [
+          { metric: 'Wastewater (m³)', dbTotal: totalWw, sheetTotal: totalWw, variance: 0 },
+          { metric: 'Sludge (kg)', dbTotal: totalKg, sheetTotal: totalKg, variance: 0 },
+        ],
+        rows: sludge.map((r, idx) => ({
+          rowIndex: idx + 1,
+          matchKey: `${r.etpUnitCode} | ${r.recordedAt.slice(0, 10)}`,
+          status: 'Matched (Unchanged)',
+          dbId: r._id,
+          sheetRow: {
+            etpUnitCode: r.etpUnitCode,
+            wastewaterTreatedM3: r.wastewaterTreatedM3,
+            sludgeGeneratedKg: r.sludgeGeneratedKg,
+          },
+          dbRow: {
+            etpUnitCode: r.etpUnitCode,
+            wastewaterTreatedM3: r.wastewaterTreatedM3,
+            sludgeGeneratedKg: r.sludgeGeneratedKg,
+          },
+          fieldDiffs: [],
+        })),
+      } as unknown as T,
+    };
+  }
+
+  if (pathname === '/api/datasheet/sync' && method === 'POST') {
+    return {
+      success: true,
+      data: { inserted: 0, updated: 0, industriesCreated: 0 } as unknown as T,
+      message: 'Static preview mode: records remain synced in browser storage.',
     };
   }
 
@@ -1365,6 +1492,10 @@ export async function handleStaticFallback<T>(
     const proc = filterByInd(state.processingRecords);
     const stor = filterByInd(state.storageRecords);
     const chars = filterByInd(state.characterisationRecords);
+    const scopeName =
+      industryId && industryId !== 'all'
+        ? state.industries.find((i) => i._id === industryId)?.name || 'Selected Facility'
+        : 'All Facilities';
     const totalWw = round2(sludge.reduce((a, r) => a + r.wastewaterTreatedM3, 0));
     const totalSl = round2(sludge.reduce((a, r) => a + r.sludgeGeneratedKg, 0));
     const avgMc = sludge.length ? round2(sludge.reduce((a, r) => a + r.moistureContentPct, 0) / sludge.length) : 96.4;
@@ -1375,6 +1506,7 @@ export async function handleStaticFallback<T>(
     return {
       success: true,
       data: {
+        scopeName,
         generationAnalysis: {
           totalWastewaterM3: totalWw,
           totalSludgeKg: totalSl,

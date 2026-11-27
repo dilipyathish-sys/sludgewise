@@ -394,6 +394,25 @@
       "_id": "dfb601cc-97e7-49b4-baaf-ffac83d2c2d6",
       "createdAt": "2026-11-26T18:11:04.090Z",
       "updatedAt": "2026-11-26T18:11:04.090Z"
+    },
+    {
+      "industryId": "c96e9740-7e7f-4700-b590-7d73cbd4999f",
+      "industryName": "Kaveri Fine Chemicals Ltd.",
+      "etpUnitId": "7622a5fd-4633-4840-805c-bbbdeaf56d69",
+      "etpUnitCode": "ETP-KFC-A1",
+      "recordedAt": "2026-11-28T12:00:00.000Z",
+      "wastewaterTreatedM3": 340.44,
+      "sludgeGeneratedKg": 3346.53,
+      "moistureContentPct": 96.99,
+      "generationSource": "Daily Simulation (Steady ETP Operations)",
+      "treatmentChemicalsUsed": "Hydrated Lime, PAC, Anionic Polyelectrolyte",
+      "operatorRemarks": "Daily simulation cycle Day #1 (2026-11-28 · 06ee2e14)",
+      "generationRateKgPerM3": 9.83,
+      "rateCalculationStatus": "Calculated",
+      "recordedBy": "Simulation Bridge",
+      "_id": "59306f81-573f-4ff9-adfd-06ae0ec74d06",
+      "createdAt": "2026-11-27T16:04:58.687Z",
+      "updatedAt": "2026-11-27T16:04:58.687Z"
     }
   ],
   "characterisationRecords": [
@@ -506,6 +525,36 @@
       "_id": "3f465570-8259-46b3-a6bd-e88c14219ec8",
       "createdAt": "2026-11-26T18:11:04.091Z",
       "updatedAt": "2026-11-26T18:11:04.091Z"
+    },
+    {
+      "sampleId": "SIM-LAB-D001",
+      "industryId": "c96e9740-7e7f-4700-b590-7d73cbd4999f",
+      "industryName": "Kaveri Fine Chemicals Ltd.",
+      "etpUnitCode": "ETP-KFC-A1",
+      "sampleDate": "2026-11-28",
+      "laboratoryName": "Inline ETP Sensor + Lab Bridge",
+      "moistureContentPct": 96.99,
+      "totalSolidsPct": 3.01,
+      "solidsCalculationBasis": "Measured Lab Value",
+      "sludgeDensityKgM3": 1010.54,
+      "colour": "Dark Grey-Brown",
+      "texture": "Thickened Slurry",
+      "odour": "Mild Organic",
+      "pH": 7.76,
+      "codMgL": 1646.37,
+      "oilAndGreaseMgKg": 2964.48,
+      "phenolMgKg": 24.71,
+      "sulphideMgKg": 79.73,
+      "heavyMetals": {
+        "chromiumMgKg": 255.53,
+        "leadMgKg": 76.51
+      },
+      "flaggedParameters": [],
+      "attentionRequired": false,
+      "recordedBy": "Simulation Bridge",
+      "_id": "82d6fa4f-4459-4742-851e-19c233734f69",
+      "createdAt": "2026-11-27T16:04:58.688Z",
+      "updatedAt": "2026-11-27T16:04:58.688Z"
     }
   ],
   "processingRecords": [
@@ -664,6 +713,32 @@
       "_id": "1884de66-8d98-47e4-9561-63ebfc9f69fd",
       "createdAt": "2026-11-26T18:11:04.094Z",
       "updatedAt": "2026-11-26T18:11:04.094Z"
+    },
+    {
+      "batchId": "SIM-PRC-D001",
+      "industryId": "c96e9740-7e7f-4700-b590-7d73cbd4999f",
+      "industryName": "Kaveri Fine Chemicals Ltd.",
+      "etpUnitCode": "ETP-KFC-A1",
+      "processStage": "Sludge Dewatering",
+      "processedAt": "2026-11-28T12:00:00.000Z",
+      "inputSludgeKg": 3346.53,
+      "outputSludgeKg": 324.62,
+      "initialMoisturePct": 96.99,
+      "finalMoisturePct": 68.97,
+      "equipmentUsed": "Simulated Filter Press + Centrifuge Train",
+      "chemicalConsumptionKg": 7.36,
+      "chemicalName": "Cationic Flocculant",
+      "processingTimeHours": 24,
+      "operationalCostInr": 4049.3,
+      "operatorName": "Simulation Bridge",
+      "moistureReductionPct": 28.02,
+      "massReductionPct": 90.3,
+      "estimatedVolumeReductionPct": 91.16,
+      "processingCostPerKg": 1.21,
+      "efficiencyScorePct": 71.62,
+      "_id": "e9027b34-9ca5-402e-93ed-2ae5f37f7228",
+      "createdAt": "2026-11-27T16:04:58.689Z",
+      "updatedAt": "2026-11-27T16:04:58.689Z"
     }
   ],
   "storageRecords": [
@@ -673,13 +748,13 @@
       "industryId": "c96e9740-7e7f-4700-b590-7d73cbd4999f",
       "industryName": "Kaveri Fine Chemicals Ltd.",
       "capacityKg": 12000,
-      "currentQuantityKg": 9850,
+      "currentQuantityKg": 10174.62,
       "storageDate": "2026-10-12",
       "sludgeCategory": "Chemical ETP Cake",
-      "moistureContentPct": 68.5,
+      "moistureContentPct": 68.97,
       "maxAllowedDurationDays": 90,
-      "utilisationPct": 82.08,
-      "storageDurationDays": 45,
+      "utilisationPct": 84.79,
+      "storageDurationDays": 47,
       "leachateLogs": [
         {
           "loggedAt": "2026-11-25T18:11:04.095Z",
@@ -700,7 +775,7 @@
       "status": "Near Capacity",
       "_id": "c2321f01-9bf8-464b-9888-b5e49806d5b7",
       "createdAt": "2026-11-26T18:11:04.095Z",
-      "updatedAt": "2026-11-26T18:11:04.095Z"
+      "updatedAt": "2026-11-27T16:04:58.690Z"
     },
     {
       "bayCode": "STOR-BAY-02",
@@ -1014,6 +1089,21 @@
       "_id": "24d9fe11-06e6-4acb-bcdd-1508ab1a5d21",
       "createdAt": "2026-11-26T18:11:04.108Z",
       "updatedAt": "2026-11-26T18:11:04.108Z"
+    },
+    {
+      "title": "Daily Simulation · Day #1 (2026-11-28) · ETP-KFC-A1",
+      "message": "24h Cycle: 3,346.53 kg/day (96.99% MC, 9.83 kg/m³) · Dewatered to 324.62 kg/day (-90.3% mass) · STOR-BAY-01 at 84.79%.",
+      "severity": "warning",
+      "module": "Live Simulation",
+      "read": false,
+      "targetRoles": [
+        "Administrator",
+        "ETP Operator",
+        "Environmental Officer"
+      ],
+      "_id": "69e9389a-2678-4b17-a5e5-4d3b1bec49fc",
+      "createdAt": "2026-11-27T16:04:58.691Z",
+      "updatedAt": "2026-11-27T16:04:58.691Z"
     }
   ],
   "auditLogs": [
@@ -1472,6 +1562,18 @@
       "_id": "b0971d54-eb27-4f7c-a415-35ea64de4dee",
       "createdAt": "2026-11-26T18:44:44.315Z",
       "updatedAt": "2026-11-26T18:44:44.315Z"
+    },
+    {
+      "actorId": "2257dc53-0648-433e-a0d5-c588b55a6434",
+      "actorName": "Ananya Deshmukh",
+      "actorRole": "Administrator",
+      "action": "DEMO_LOGIN",
+      "module": "Authentication",
+      "entityId": "2257dc53-0648-433e-a0d5-c588b55a6434",
+      "details": "Demo session started as Administrator",
+      "_id": "04a6456c-f469-4151-8583-d2ee501f93df",
+      "createdAt": "2026-11-27T16:04:58.543Z",
+      "updatedAt": "2026-11-27T16:04:58.543Z"
     }
   ],
   "systemSettings": [

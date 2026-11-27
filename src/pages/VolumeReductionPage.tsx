@@ -70,8 +70,21 @@ export default function VolumeReductionPage() {
     );
   }
 
-  if (!data) return null;
-  const { summary, batches } = data;
+  if (!data || !data.summary) return null;
+  const batches = Array.isArray(data.batches) ? data.batches : [];
+  const summary = {
+    totalInputKg: data.summary.totalInputKg ?? 0,
+    totalOutputKg: data.summary.totalOutputKg ?? 0,
+    totalMassReducedKg: data.summary.totalMassReducedKg ?? 0,
+    overallMassReductionPct: data.summary.overallMassReductionPct ?? 0,
+    avgMoistureReductionPct: data.summary.avgMoistureReductionPct ?? 0,
+    avgVolumeReductionPct: data.summary.avgVolumeReductionPct ?? 0,
+    avgEfficiencyPct: data.summary.avgEfficiencyPct ?? 0,
+    grossDisposalSavingsInr: data.summary.grossDisposalSavingsInr ?? 0,
+    totalProcessingCostInr: data.summary.totalProcessingCostInr ?? 0,
+    netSavingsEstimateInr: data.summary.netSavingsEstimateInr ?? 0,
+    disposalRatePerKgInr: data.summary.disposalRatePerKgInr ?? 14.5,
+  };
 
   const chartData = batches.map((b) => ({
     batchId: b.batchId,

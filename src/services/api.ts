@@ -56,13 +56,16 @@ async function request<T>(
     const contentType = res.headers.get('content-type') || '';
     const isJson = contentType.includes('application/json');
 
-    // Static file servers (GitHub Pages, Vite preview without API proxy) return HTML 404/405 on /api/*
-    if (!isJson && (res.status === 404 || res.status === 405)) {
-      return handleStaticFallback<T>(path, options);
+    // Static file servers (GitHub Pages, Vite preview, SPA 200/404/405 HTML fallbacks) return non-JSON on /api/*
+    if (!isJson) {
+      if (res.status === 404 || res.status === 405 || res.ok) {
+        return handleStaticFallback<T>(path, options);
+      }
+      throw new Error(`Request failed with status ${res.status}`);
     }
 
     const json = (await res.json().catch(() => ({}))) as ApiResponse<T>;
-    if (!res.ok || json.success === false) {
+    if (!res.ok || json.success === false || !('data' in json)) {
       throw new Error(json.message || `Request failed with status ${res.status}`);
     }
     return json;
@@ -94,13 +97,17 @@ export const api = {
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
 
   async downloadFile(url: string, fallbackFilename: string): Promise<void> {
+    if (isStaticHost()) {
+      throw new Error('File export requires the Node/Express server backend.');
+    }
     const headers = new Headers();
     if (activeAuthToken) {
       headers.set('Authorization', `Bearer ${activeAuthToken}`);
     }
     const res = await fetch(url, { headers });
-    if (!res.ok) {
-      throw new Error('Failed to download file');
+    const ct = res.headers.get('content-type') || '';
+    if (!res.ok || ct.includes('text/html')) {
+      throw new Error('File download is unavailable on static hosting without the backend server.');
     }
     const blob = await res.blob();
     const disposition = res.headers.get('Content-Disposition') || '';
